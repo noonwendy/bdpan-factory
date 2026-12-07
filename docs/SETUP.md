@@ -38,9 +38,13 @@ uv run bdx init    # 生成目录结构与本机私有的 config/policy.yaml
 1. **`openlist.exe`（必需）**：从 https://github.com/OpenListTeam/OpenList/releases 下载 `windows-amd64` 压缩包并解压放入 `bin\openlist.exe`。
 2. **`aria2c.exe`（推荐）**：从 https://github.com/aria2/aria2/releases 下载 `win-64bit` 压缩包并解压放入 `bin\aria2c.exe`（未放置时 `bdx` 会自动回退为内置流式下载）。
 
-启动后台服务（均仅监听 `127.0.0.1`，不暴露公网）：
+启动后台服务（脚本会自动把 OpenList 绑定限制为 `127.0.0.1`，并可在首次启动时直接指定初始管理员密码）：
 
 ```powershell
+# 首次启动推荐通过 -OpenListAdminPassword 直接初始化管理员密码（OpenList v4.2+）
+powershell -ExecutionPolicy Bypass -File .\scripts\start-services.ps1 -OpenListAdminPassword "你的密码"
+
+# 之后日常启动无需重复传密码：
 powershell -ExecutionPolicy Bypass -File .\scripts\start-services.ps1
 ```
 
@@ -54,8 +58,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\stop-services.ps1
 
 ## 4. 在 OpenList 挂载百度网盘全盘
 
-1. 在 `data\openlist.log` 中查看首次生成的管理员密码（或运行 `.\bin\openlist.exe admin random --data .\bin\data` 重置）。
-2. 浏览器访问 `http://127.0.0.1:5244`，使用 `admin` 登录并进入 **管理 -> 存储 -> 添加 -> 百度网盘**：
+1. 浏览器访问 `http://127.0.0.1:5244`，使用 `admin` 和上一步设置的密码登录并进入 **管理 -> 存储 -> 添加 -> 百度网盘**（如需后续重置密码，可先停服务再执行 `.\bin\openlist.exe admin set 新密码 --data .\bin\data`）：
    - **挂载路径**：`/baidu`（需与 `config\policy.yaml` 的 `openlist.mount_path` 保持一致）
    - **根文件夹 ID**：留默认 `/`（即全盘）
    - **刷新令牌（Refresh Token）**：按 OpenList 官方授权页登录 SVIP 百度账号获取并填入保存
