@@ -1,0 +1,23 @@
+# Runtime data, local binaries & personal credentials (NEVER commit!)
+data/
+cache/
+downloads/
+bin/*.exe
+bin/*.dll
+bin/data/
+config/policy.yaml
+config/local.yaml
+config/secrets.yaml
+.env
+*.db
+*.db-wal
+*.db-shm
+*.bdxpart
+
+# Python / uv / pytest artifacts
+__pycache__/
+.pytest_cache/
+.venv/
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,36 @@
+[project]
+name = "bdpan-factory"
+version = "0.1.0"
+description = "Local Windows Baidu Netdisk AI Micro-Factory: selective SQLite FTS5 indexing, Remote ZIP peek, SVIP aria2c on-demand fetch, CLI + MCP."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.28.0",
+    "mcp>=1.6.0",
+    "pydantic>=2.10.0",
+    "pypdf>=5.0.0",
+    "pyyaml>=6.0.2",
+    "rich>=13.9.0",
+    "typer>=0.15.0",
+]
+
+[project.scripts]
+bdx = "bdpan_factory.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bdpan_factory"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

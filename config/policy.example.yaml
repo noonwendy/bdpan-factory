@@ -1,0 +1,93 @@
+# bdpan-factory 配置模板（运行 `uv run bdx init` 会自动生成本机私有的 config/policy.yaml）
+# 注意：config/policy.yaml 已被 .gitignore 忽略，防止密码和私人目录名被意外推送到 GitHub。
+# 敏感密码也推荐用环境变量传入：BDX_OPENLIST_PASSWORD / BDX_OPENLIST_TOKEN / BDX_ARIA2_SECRET
+
+db_path: ./data/catalog.db
+
+openlist:
+  base_url: http://127.0.0.1:5244
+  username: admin
+  password: ""          # 填你的 OpenList 管理员密码，或用环境变量 BDX_OPENLIST_PASSWORD
+  token: ""             # 可选：直接填 OpenList JWT Token
+  mount_path: /baidu    # 你在 OpenList 后台挂载百度网盘时的挂载路径（若挂在根目录填 /）
+  timeout_seconds: 30
+  baidu_user_agent: pan.baidu.com
+
+aria2:
+  rpc_url: http://127.0.0.1:6800/jsonrpc
+  secret: ""            # 若启动 aria2c 时设置了 --rpc-secret，填在这里
+  split: 8              # SVIP 安全并发分片数（建议 8~12，切勿无脑拉高触发风控）
+  max_connection_per_server: 8
+  default_download_dir: ./downloads
+
+cache:
+  dir: ./cache
+  max_gb: 10.0          # AI 临时读取文档的本地 LRU 缓存上限
+  peek_max_file_mb: 50.0
+
+# ===== 选择性扫描策略（核心防风控 & 过滤不想扫的目录）=====
+scan:
+  root: /
+  qps: 2.0              # 扫描速率上限（次/秒），保护主号不触发 QPS 限流
+  default_max_depth: 20
+
+  # 【白名单模式（可选）】留空表示扫全盘；填了目录则只扫这些子树（适合先试跑几个重要目录）
+  include_only: []
+  #  - /工作资料
+  #  - /技术书籍
+
+  # 【彻底不扫的目录】跳过整个子树且不入库；随时可用 `bdx ignore add "/目录" --purge` 增删
+  exclude_paths:
+    - /_AI_Trash
+    - /来自：iPhone
+    - /来自：Android
+    - /来自：小米手机
+    - /来自：华为手机
+
+  # 【任意层级忽略的名称】
+  exclude_names:
+    - node_modules
+    - .git
+    - __pycache__
+    - .venv
+    - $RECYCLE.BIN
+    - System Volume Information
+    - .DS_Store
+    - Thumbs.db
+
+  # 【Glob 通配排除】
+  exclude_globs:
+    - "**/手机备份/**"
+    - "**/照片备份/**"
+    - "**/*.tmp"
+    - "**/*.crdownload"
+    - "**/*.aria2"
+
+  # 【浅扫目录】保留顶层可见性（知道里面有哪些大文件夹），但不钻入底层海量碎片
+  # 值表示在该目录下最多继续向下展开几层（0 = 只记录该目录本身，1 = 只看一级子项）
+  shallow_paths:
+    /影视: 2
+    /相册: 1
+
+# ===== 写操作安全保护区（默认只读，防止 AI 误动历史老文件）=====
+zones:
+  trash_dir: /_AI_Trash   # 删除操作一律改为移动到这里，绝不硬删
+  frozen_paths:           # 绝对只读保护区（优先级高于 active_paths）
+    - /重要备份
+    - /个人资料
+    - /相册
+  active_paths:           # 只有这里面的目录才允许 AI/规则发起移动与重命名
+    - /AI_Inbox
+
+# ===== 确定性整理规则（优先跑规则，0 Token 消耗，且一律先 Dry-Run 预览）=====
+rules:
+  - name: invoices_pdf
+    source_prefix: /AI_Inbox
+    extensions: [.pdf]
+    name_regex: "(发票|账单|invoice|receipt)"
+    target_dir: /AI_Inbox/财务票据
+  - name: papers_pdf
+    source_prefix: /AI_Inbox
+    extensions: [.pdf, .epub]
+    name_regex: "(论文|paper|arxiv|白皮书|指南)"
+    target_dir: /AI_Inbox/阅读文献
