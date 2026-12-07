@@ -186,4 +186,4 @@ stateDiagram-v2
 | 网盘历史文件名含 `: ? * \| < >` 或保留名 `CON`/`NUL` | 正式导出落盘前统一经过 `sanitize_windows_filename` 清洗 | [downloader.py](../src/bdpan_factory/downloader.py) |
 | 老 Windows 打包的 `.zip` 中文名乱码 | 解析 Central Directory 时检测 UTF-8 Flag (`0x800`)，未置位自动按 `gb18030 -> gbk -> utf-8 -> cp437` 回退解码 | [zip_peek.py](../src/bdpan_factory/zip_peek.py) |
 | Windows 编译中文分词 C 扩展门槛高 | 零外部扩展：3 字及以上走 SQLite 内置 `FTS5 trigram`，1~2 字短词自动走 `LIKE` 精确回退 | [catalog.py](../src/bdpan_factory/catalog.py) |
-| 非技术用户不想折腾 Docker | 纯绿色单目录部署：`openlist.exe` + `aria2c.exe` + `uv` 托管 Python 环境，附 PowerShell 启停脚本 | [start-services.ps1](../scripts/start-services.ps1) |
+| 免 Docker 原生部署 | 纯绿色单目录部署：`openlist.exe` + `aria2c.exe` + `uv` 托管 Python 环境，附 PowerShell 启停脚本 | [start-services.ps1](../scripts/start-services.ps1) |
